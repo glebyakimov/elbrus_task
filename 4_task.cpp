@@ -1,7 +1,6 @@
 #include <iostream>
 #include <vector>
 #include <unordered_map>
-#include <unordered_set>
 #include <cstdint>
 
 struct Request {
@@ -19,15 +18,11 @@ std::vector<std::vector<size_t>> find_chains(const std::vector<Request>& request
         by_adress[requests[i].adress].push_back(i);
     }
 
-    std::unordered_set<uint64_t> end_adress;
-    for (const auto& r : requests) {
-        end_adress.insert(r.adress + r.size);
-    }
-
+    // так как я немного не умею читать, теперь перебираем все цепочки и ищем просто следующую, но кстати задачу которую я решал, так то сложнее чем была дана)
+    // но это конечно не отменяет что я не умею читать)
+    // также у меня в решении будут учитываться подпоследовательности, которые входят в последовательность, то есть если цепочка будет состоять из трех и более элементов, то
+    // мое решение найдет все эти подпоследовательности.
     for (size_t i = 0; i < requests.size(); i++) {
-
-        // начало цепочки = адрес не является концом другого запроса
-        if (end_adress.find(requests[i].adress) != end_adress.end()) continue;
 
         std::vector<std::vector<size_t>> stack;
         stack.push_back({i});
@@ -42,19 +37,20 @@ std::vector<std::vector<size_t>> find_chains(const std::vector<Request>& request
 
             auto it = by_adress.find(next_addr);
 
-            if (it == by_adress.end() || it->second.empty()) {
-
-                chains.push_back(std::move(current));
-
-            } else {
-
+            bool extended = false;
+            if (it != by_adress.end()) {
                 for (size_t next : it->second) {
-                    if (next == last) continue;
+                    if (next <= last) continue;
 
                     std::vector<size_t> new_chain = current;
                     new_chain.push_back(next);
-                    stack.push_back(std::move(new_chain));
+                    stack.    push_back(std::move(new_chain));
+                    extended = true;
                 }
+            }
+
+            if (!extended && current.size() >= 2) {
+                chains.push_back(std::move(current));
             }
         }
     }
